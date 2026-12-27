@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en" data-world="pcb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin Warren</title>
+<meta name="description" content="Projects by Franklin Warren, a first-year Mechatronics Engineering student at the University of Waterloo. Robots, PCBs, CAD and code.">
+<!-- link previews (LinkedIn, email, messages). Once the site is hosted, change og:image to the full address, e.g. https://franklin-warren.github.io/img/og.jpg, and add og:url -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Franklin Warren | Mechatronics Engineering">
+<meta property="og:description" content="Projects by Franklin Warren, a first-year Mechatronics Engineering student at the University of Waterloo. Robots, PCBs, CAD and code.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Franklin's 18-servo hexapod robot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A mechatronics engineering student's portfolio site. A hexapod robot is sliced and printed layer by layer while it turns, and buttons for mechanical, electrical and software sort the projects and switch the whole page between an engineering drawing sheet, a green circuit board and a terminal screen.">
+<link rel="icon" href="favicon-pcb.svg" type="image/svg+xml" id="favicon">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="preload" href="layers-packed.json" as="fetch" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* three worlds, one per field: mechanical = drawing sheet, electrical = circuit board, software = terminal */
+:root{--sans:Roboto,system-ui,sans-serif;--code:"Roboto Mono",Consolas,ui-monospace,monospace}
+/* one font per look: Roboto on the drawing and the board, Roboto Mono in the terminal */
+[data-world=drawing],[data-world=pcb]{--mono:var(--sans)}[data-world=terminal]{--mono:var(--code)}
+[data-world=drawing]{color-scheme:light;--bg:#f6f8fa;--ink:#16222d;--mute:#56636f;--line:#c3cdd6;--accent:#1d5fc4;--copper:#b4c0cb;--signal:#1d5fc4;--grid:rgba(29,95,196,.07);--grid2:rgba(29,95,196,.13);--part:210 14%;--l0:84;--l1:97;--edge:rgba(22,34,45,.55);--tool:#d3262e;--body:var(--sans)}
+[data-world=pcb]{color-scheme:dark;--bg:#0c4d32;--ink:#f2f5ef;--mute:#a6c8b2;--line:rgba(242,245,239,.32);--accent:#e0b955;--copper:#b98540;--signal:#fff3cc;--grid:transparent;--grid2:transparent;--part:40 66%;--l0:32;--l1:58;--edge:rgba(32,18,0,.45);--tool:#ffffff;--body:var(--sans)}
+[data-world=terminal]{color-scheme:dark;--bg:#090c09;--ink:#b9f6c6;--mute:#5e9a6b;--line:#1f3626;--accent:#79f29a;--copper:#1c3a24;--signal:#79f29a;--grid:transparent;--grid2:transparent;--part:135 55%;--l0:6;--l1:16;--edge:rgba(121,242,154,.6);--tool:#eaffee;--body:var(--code)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;
+  background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:50px 50px,50px 50px,10px 10px,10px 10px;transition:background-color .35s,color .35s}
+h1,h2,h3{font-weight:700;line-height:1.05;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.mono{font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.screen{position:relative;overflow:hidden}
+[data-world=drawing] .screen::after{content:"";position:absolute;inset:52px 10px;border:1.5px solid var(--ink);pointer-events:none}
+.bus{position:absolute;left:0;width:100%;height:44px;pointer-events:none;display:block}.bus.top{top:0}.bus.bot{bottom:0}
+.bus .tr{fill:none;stroke:var(--copper);stroke-width:2.2;stroke-linejoin:round;transition:stroke .35s}
+.bus .via{fill:var(--bg);stroke:var(--copper);stroke-width:2}
+.bus .pl{fill:none;stroke:var(--signal);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--signal))}
+.bus .dim{fill:none;stroke:var(--ink);stroke-width:1}
+.bus .arrow{fill:var(--ink)}
+.bus .gap{fill:var(--bg)}
+.bus .dimtext{font:500 13px var(--mono);fill:var(--ink)}
+.bus .byte{font:12px var(--code);fill:var(--mute);opacity:.35}
+.hole{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--accent);display:none}
+[data-world=pcb] .hole{display:block}
+.hero{min-height:100svh;max-width:1240px;margin:0 auto;padding:68px 28px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.intro h1{font-size:clamp(40px,6vw,60px)}
+[data-world=terminal] .intro h1{font-weight:700;font-size:clamp(34px,5vw,50px)}
+[data-world=terminal] .intro h1::after{content:"_";color:var(--accent);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.intro p{max-width:40ch;color:var(--mute);margin:16px 0 22px;font-size:17px}
+[data-world=drawing] .intro p:not(.fields):not(.hint)::before{content:"Notes: ";font-weight:700;color:var(--ink)}
+[data-world=pcb] .intro p:not(.fields):not(.hint){border:1.5px solid var(--ink);padding:10px 14px;color:var(--ink)}
+.intro .hint{font:13px var(--mono);color:var(--mute);margin:8px 0 0;max-width:460px;text-align:center;border:0;padding:0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:500;color:var(--mute)}
+.links a:hover{color:var(--ink);text-decoration:underline}
+</style>
+<div class="screen">
+<svg class="bus top" id="busTop" aria-hidden="true"></svg>
+<span class="hole" style="top:58px;left:20px"></span><span class="hole" style="top:58px;right:20px"></span>
+<span class="hole" style="bottom:58px;left:20px"></span><span class="hole" style="bottom:58px;right:20px"></span>
+<main class="hero">
+  <div class="intro">
+    <h1>Franklin Warren</h1>
+    <p>I'm a first-year Mechatronics Engineering student at the University of Waterloo. I design and build robots, including the CAD, PCBs and code.</p>
+    <ul class="awards" aria-label="Awards">
+      <li>1st place, Waterloo Engineering Competition (Junior Design, team of 3)</li>
+      <li>President's Scholarship of Distinction, University of Waterloo</li>
+      <li>Osler Shield, Highland Secondary's top award for a graduating student</li>
+    </ul>
+
+<style>
+.fields{font-family:var(--mono);font-size:14px;color:var(--mute);margin:0 0 8px}
+.intro{container-type:inline-size}
+.tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:460px}   /* All across the top, the three fields under it */
+.tags button[data-tag=""]{grid-column:1/-1}
+.tags button{font:500 14px var(--mono);min-height:44px;padding:0 10px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;background:transparent;color:var(--ink);border:1.5px solid var(--line);transition:background .2s,color .2s,border-color .2s}
+.tags button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+[data-world=drawing] .tags button{border-radius:0;border-color:var(--ink);padding:0 10px 0 0;justify-content:flex-start}
+[data-world=drawing] .tags button::before{content:"View";align-self:stretch;display:flex;align-items:center;padding:0 7px;margin-right:10px;border-right:1.5px solid currentColor;color:var(--mute)}
+[data-world=drawing] .tags button[aria-pressed=true]::before{color:var(--bg)}
+[data-world=pcb] .tags button{border-radius:999px;gap:8px}
+/* a narrow column: drop the extras so the three fields still share one line */
+@container (max-width:420px){[data-world=drawing] .tags button::before{display:none}[data-world=drawing] .tags button{padding:0 6px}[data-world=terminal] .tags button::before{content:"F::"}.tags button{font-size:13px;padding:0 6px}}
+[data-world=pcb] .tags button::before{content:"";width:9px;height:9px;background:var(--accent);border-radius:1px}
+[data-world=pcb] .tags button[aria-pressed=true]::before{background:var(--bg)}
+[data-world=terminal] .tags button{border-radius:0}
+[data-world=terminal] .tags button::before{content:"Field::";color:var(--mute)}
+[data-world=terminal] .tags button[aria-pressed=true]::before{color:var(--bg)}
+</style>
+    <p class="fields">Sort my projects by field:</p>
+    <div class="tags" role="group" aria-label="Sort projects by field">
+      <button type="button" data-tag="" aria-pressed="true">All</button>
+      <button type="button" data-tag="mechanical" aria-pressed="false">Mechanical</button>
+      <button type="button" data-tag="electrical" aria-pressed="false">Electrical</button>
+      <button type="button" data-tag="software" aria-pressed="false">Software</button>
+    </div>
+    <p class="hint">Buttons also switch themes!</p>
+    <nav class="links" aria-label="Links">
+      <a href="https://github.com/franklin-warren">GitHub</a>
+      <a href="https://www.linkedin.com/in/franklin-warren/">LinkedIn</a>
+      <a href="https://makerworld.com/en/@froggo3dp">MakerWorld</a>
+      <a href="mailto:fhpwarren08@gmail.com">fhpwarren08@gmail.com</a>
+    </nav>
+  </div>
+
+<style>
+.stage{position:relative;aspect-ratio:4/3;width:100%;max-height:max(240px,calc(100svh - 320px))}
+#c{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}#c.grab{cursor:grabbing}
+.readout{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;font:14px var(--mono);color:var(--mute)}
+.readout b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500}
+.readout .slice{font:700 22px var(--body);color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;text-align:left}
+.readout .slice:hover{color:var(--accent)}
+@media (max-width:480px){.readout .slice{font-size:17px}}
+/* terminal: anything descriptive reads as a C++ comment */
+[data-world=terminal] .readout .slice::before,[data-world=terminal] .intro p::before,[data-world=terminal] .fields::before,[data-world=terminal] .card .when::before{content:"// ";color:var(--mute)}
+@media (max-width:760px){.hero{grid-template-columns:1fr;align-content:start}}
+</style>
+  <figure style="margin:0">
+    <div class="readout">
+      <button id="replay" class="slice" type="button">Click to slice, drag to rotate</button>
+      <span>Layer <b id="ln">0</b>/<b id="lt">0</b></span>
+    </div>
+    <div class="stage"><canvas id="c" tabindex="0" aria-label="My hexapod being sliced and printed layer by layer. Drag sideways or use the arrow keys to rotate it."></canvas></div>
+  </figure>
+</main>
+
+<style>
+.tb{position:absolute;left:60px;bottom:62px;font:12px/1.35 var(--mono);color:var(--ink);pointer-events:none}
+.tb > div{display:none}
+[data-world=drawing] .tb .w-drawing{display:grid;grid-template-columns:auto auto auto auto;border:1.5px solid var(--ink);background:var(--bg)}
+.tb .w-drawing span{padding:4px 8px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tb .w-drawing span:nth-child(4n){border-right:0}.tb .w-drawing span:nth-last-child(-n+4){border-bottom:0}
+.tb .w-drawing i{font-style:normal;color:var(--mute)}
+[data-world=pcb] .tb .w-pcb{display:flex;gap:10px;align-items:center;border:1.5px solid var(--ink);padding:5px 10px;font-weight:700;letter-spacing:.02em}
+.tb .w-pcb b{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+[data-world=terminal] .tb .w-terminal{display:block;color:var(--mute)}
+.tb .w-terminal span{color:var(--accent);animation:blink 1s steps(1) infinite}
+@media (max-width:900px),(max-height:700px){.tb{display:none}}
+</style>
+<div class="tb" aria-hidden="true">
+  <div class="w-drawing"><span><i>Drawn</i></span><span>F. Warren</span><span><i>Scale</i></span><span>1:1</span><span><i>Title</i></span><span>Portfolio</span><span><i>Sheet</i></span><span>1 of 1</span><span><i>Dwg no.</i></span><span>FW-2026-001</span><span><i>Rev</i></span><span>A</span></div>
+  <div class="w-pcb"><b></b>FW-PORTFOLIO REV A 2026<b></b></div>
+  <div class="w-terminal">} // namespace portfolio <span>&#9608;</span></div>
+</div>
+<svg class="bus bot" id="busBot" aria-hidden="true"></svg>
+</div>
+
+<style>
+.projects{max-width:1240px;margin:0 auto;padding:56px 28px 96px}
+.projects h2{font-size:clamp(32px,4vw,44px)}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:28px}
+.phint{font:500 14px var(--mono);color:var(--mute)}
+[data-world=terminal] .phint::before{content:"// "}
+[data-world=terminal] .projects h2{font-weight:700}
+[data-world=terminal] .projects h2::before{content:"#include <";color:var(--mute);font-weight:400}
+[data-world=terminal] .projects h2::after{content:">";color:var(--mute);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}
+.stack{display:flex;flex-direction:column;gap:22px}
+.stack>.card:last-child{flex:1}
+.card{position:relative;padding:22px 22px 20px;transition:opacity .3s,background-color .35s,border-color .35s}
+.card.off{opacity:.42}
+/* hover: a soft glow round the edge and "Click to read more" sitting on the top border.
+   The project pages are not built yet, so clicking does nothing for now. */
+.card{cursor:pointer}
+.card:hover,.card:focus-visible{box-shadow:0 0 0 1px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 45%,transparent);outline:0}
+.card .thumb{display:block;width:calc(100% + 44px);max-width:none;margin:-22px -22px 16px;aspect-ratio:16/9;object-fit:cover;border-bottom:1.5px solid var(--line)}
+[data-world=pcb] .card .thumb{border-radius:3px 3px 0 0}
+.card .more{z-index:1;position:absolute;top:-11px;left:16px;padding:0 8px;background:var(--bg);font:500 13px/20px var(--mono);color:var(--accent);opacity:0;transition:opacity .2s;pointer-events:none}
+.card:hover .more,.card:focus-visible .more{opacity:1}
+[data-world=terminal] .card .more::before{content:"// "}
+@media (hover:none){.card .more{opacity:1}}   /* phones can't hover, so the label just shows */
+.card .ref{font:500 13px var(--mono);color:var(--accent)}
+.card h3{font-size:22px;margin:6px 0 4px}
+.card .when{font:13px var(--mono);color:var(--mute)}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.card .gh{display:inline-flex;align-items:center;gap:6px;min-height:32px;font:500 13px var(--mono);color:var(--accent);text-decoration:none}
+.card .gh:hover{text-decoration:underline}
+.card .gh i{width:16px;height:16px;background:currentColor;-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAI5ElEQVR4Xs2bV6glRRCG/9Vddc0RXRUTiq7gCqK7BjAHRMEsBvDB9CKiCKIYQRTFB98UfVAxYAIfFAMYwIQB44MBc1rMCcPq6q7Kd+j/Uts7Z6Znzpx77g+He7jT011/dXV1VXWfWeofq0iDz3JJ/2XdryZpA0kbSlpL0hrp+V+S/pD0k6SfJf2dvTdL0qqS/k2f3kDHfQEBIYyQxvaSdpe0SNLOkraVtJGktSXNkabG571/JP0u6UdJn0p6V9Irkl6T9FHoE+UiNwqeEYB4VOSOki6R9FKaSciN8sEa6Is+6duwVUwMuQCHSnpIGphzJLwszS5/mTWbca4U/5828Z3Yjr4Zg7GMfAKmBQxqHCDp6Yw05gwJSI0y+15SVkjsizEZOypi7IizvqWkuwJBz1wfpIcpjb5tSW6DDMgCxmoNOB/jVEnfJfImPupMt30/KgJZkMmIsvYCmzzb2C1h1jH1toL33T7KgGzIaGvoBSa/maTnEuG+1ndfyvDSoL9nJW3alxJMnv37vUSebakvwfvux7Ih6zajKsHraCtJnyTSM8Hkm5RmGZEZ2UFrn+Boi5CViMyR2rC9u0mocT0fFlNYCe+ksJvdq1gJNJ6dtpSnGsibGIIwqOP/cRGmX8bILbFq63UbOLCU4VQU+tMQ3FCw5klevq2I/MahCPrM+/0qJVDDFG6fABdgbkNhp3d4wcyTtGwtad2U7Fwl6cOgjLhT2EszK44SvY87jnC0l0eR0cND9G1JF0vaNWWUJFy/hkQsV4YtAU6126PXCYS+TGFs1Uy6wwcr1DhX0skpi7Mgo1hDNG0yw2NTFpnjkbA95wpw/gEnuNm/rWQSzuGZSUJLZqTOZNhv7S8YhPf/lHSvpPsknS7pamkQP2Cq76etlFT3a0m/pMQJUBdYX9K8lDLPT5nf5mmJXSbptpBqIxfKwWKR8xlJR1TUH7wD0AZOcDs/vbdCOm2t7JRSWGst16adEH+dkcXEyLmCnc0WkvZK+X9bUDPgXfoAed/RnL1kIVolM8qCEz4BjivtCibxQI0pRY/Pdwod1nAVomLcjpnzh+fxE5/lW1bel+H/L6zxAZbbyrk/9wXuBLPzVlaX0fkZVZ5ap5KWRdcMzTNet39b9j0LFGArgCNWMJA9OoRz0+zQsG6/dMmLtd0ED8ostIWXWyyxDYNj/7q2cOI5lgZXMAsFYBp4xxMKZhTYpPZ1J22Z9QiPjSyWqw62GLjCeZnN6zBJGydH0USI53zYh0HJDI0LHhtZLFcdXEzdRBpwngJVFYezVV40OkC8KaVrr6O6NTpueGz8F9tq3e5lDvgAuN5p4daU9Fmo7tQpwJ70jMLlMh2wWZ9ZsIPFbRzOcB9sISXRmsm/OWRPnhRifPBWoRKsiIWYENuZo8A62JPflAZh4C7evW8gg2W5MXXeJJcj10UQX1AgER2yfRDqPj4DnF8OO0NkQ0ZkbVICWIACcCCgzvu7M+L5xantJL1/lQKQH9mQEdQpwFznowASkCYFmOzHqe0kPf8wWCZKYaApKALzeImyVykogDQpa1LwrFKnKMWGKIAcvpTUjDmRrUGJjFbWXBTAMXUprKyZDN85KMGcku0vWgeXG0Cdg5kULJOXdFNID5ajgPw2Rh3sMOsczKRgmagilWIpCuBqStOs2sNyQkQW5eBjpsCB0DrhRKhup7K1LKHRNwUK8ABkjFx1AXUDTDdiUoSMTRNkBXzNi1RLmyxgsF5Su0PS35I1Nl2wLJataSewAhajAOrsJbCWTyzMHaYTrmIhWxvrHHA/vjAVbqoITwpOhw/qwAPu2k7SkoKiIgpwSvxyYlt83jYm+FwCvFiYCruoC2e4DwChSLCkKHJRetc3MqYbkPfYyNJWfq7eTeGaFuf/8azulNSD6/vTBcazTzotkK8r58eSGN/hPIXdau7v+VQW8/cSiOXuC0M/CNX1HKAJVecEl4Z1X0Ie4rTjA+cBXE19Iz0YdrwUl0V+4ZEz+L0zBijD9wy6xAx+nz7y9ymDczZpx1xK3ifWcJ06HvMB6NnZOrIiHpV0oDQw97vD5UfXEaPCHpZ0lKT1mqazAzg8PU7SY9kRfJ2/yp9Z1rPS+LNjLZ0KKdUUYmkHCjx/XdJ+aacAHEPdmiJCNO+EKp7fcfqLll9NcQaXKDjepiRdApwbtUpOfHaRtEcyWZ8AmVgby3KswEk1d47ZBaZgKzgvswKbFqWmo0N7DhZQVvQF9sJVFeZ7Uto97JAzgjYogCP2qhksWaJVVuH34AhWOPr3eli9glgkxBm84RNZHzTEQVEMWSafL8LxeEn47Db8noB36Z9+Std5FXn7LCYNjljOSrJ4do6s2BLtPH5IS8RtuQDBgAjoNrYKbnYj/LVVGm+AZ4d36X/U63l+H25gqCX6wR0VA7sTbmoAV5JurjDVOAsHh4OUUngr5d0YgrdxePm+D6da8sBLgcpPflwWZ5bLUd7zwUmSnpf0fbq19Xm6Qn9BOn4qMf0IO7cdstijrQK8fOECp0rTzxEvHUTTjqZ4XXrJ68lgEH4S06YuVwUrgB2Jgo0DmDYKcMQKB3auxtmP8Br0gaMdna0AoXCCgLYoIr9Q5f+3nX1bIqAEx++I2iognnTDwXK2ggldnvkDe2Mc4jGteiyHldZFAZE8sncib1gJ1wclOJa2OT4p6RxJ+0uDNYvZIjjfCaAGR9At0VUBkTwyj0TepmifcGUwxTwXsDLYCjFZbm46iYrX3ErRRQHxcsQVaaBeEjNnYYB8wfdv7Rd8xbUqAvwtWQRoE7a2VYC36KXSVJzfC/kIL4d9JH0Q9ucYmnp5eDZwlraAcSgg/m4ImZBtZLOvg5VAZhYDoPyXXLHs5F909akAX7D20kMWZBoreSOGkRQiXwiRoAXzciDj6vKrjbgEWEaOBnNFMzapepVsY0X0C4Ab4i5K5sEKUWNXH8BlzKo8gLEYMxLvEm+MjDyp4GDi9nQbHEU8kVLbLsK5IuSr8NQY6NuHHyCfiIkhVwSFC8JPh8RdFOB36IO+XAzplfj/o5Kh0jmNz18AAAAASUVORK5CYII=) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.card .gh.mw i{-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.card .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.card .chips span{font:12px var(--mono);padding:2px 8px;border:1px solid var(--line);color:var(--mute)}
+.card .chips span.on{border-color:var(--accent);color:var(--ink)}
+.card ul{margin:4px 0 0;padding-left:18px}
+.card .grp{margin-top:10px;transition:opacity .3s}
+.card .grp.faint{opacity:.55}
+.card .gl{font:500 12px var(--mono);color:var(--mute)}
+.card .plink{margin:12px 0 0;font-size:15px;overflow-wrap:anywhere}
+[data-world=terminal] .card .gl::before{content:"// "}
+[data-world=drawing] .card .gl{border-bottom:1px solid var(--line);padding-bottom:2px}
+.card li{margin:4px 0;font-size:15px}
+.card a{color:var(--accent)}
+/* drawing: a detail view, boxed in ink with its own little label strip */
+[data-world=drawing] .card{background:var(--bg);border:1.5px solid var(--ink)}
+[data-world=drawing] .card .ref::before{content:"Detail "}
+[data-world=drawing] .card{counter-reset:bal}
+[data-world=drawing] .card .when::before{content:"Rev. "}
+[data-world=drawing] .card ul{list-style:none;padding-left:0}
+[data-world=drawing] .card li{counter-increment:bal;position:relative;padding-left:32px}
+[data-world=drawing] .card li::before{content:counter(bal);position:absolute;left:0;top:1px;width:22px;height:22px;border:1.2px solid var(--ink);border-radius:50%;font:500 12px/20px var(--sans);text-align:center;color:var(--ink)}   /* numbered balloons */
+/* pcb: a component footprint, silkscreen outline with gold pads in the corners */
+[data-world=pcb] .card{border:1.5px solid var(--ink);border-radius:4px;background:rgba(0,0,0,.12)}
+[data-world=pcb] .card::before,[data-world=pcb] .card::after{content:"";position:absolute;top:10px;width:12px;height:12px;background:var(--accent);border-radius:2px}
+[data-world=pcb] .card::before{right:10px}[data-world=pcb] .card::after{right:28px}
+[data-world=pcb] .card .chips span{border-radius:999px}
+[data-world=pcb] .card ul{list-style:none;padding-left:0}
+[data-world=pcb] .card li{position:relative;padding-left:22px}
+[data-world=pcb] .card li::before{content:"";position:absolute;left:2px;top:7px;width:9px;height:9px;background:var(--accent);border-radius:1px}   /* solder pads */
+[data-world=pcb] .card h3 .ref{font:700 0.8em var(--sans);color:var(--accent);margin-right:8px}
+/* terminal: a file listing with line numbers */
+[data-world=terminal] .card{border:1px solid var(--line);background:#0d130e;counter-reset:ln}
+[data-world=terminal] .card .ref::after{content:".cpp"}
+[data-world=terminal] .card h3{font-weight:700;font-size:19px}
+[data-world=terminal] .card ul{list-style:none;padding-left:0}
+[data-world=terminal] .card li{counter-increment:ln;padding-left:3.2em;text-indent:-3.2em;font-size:14px}
+[data-world=terminal] .card li::before{content:counter(ln,decimal-leading-zero) "  ";color:var(--mute)}
+</style>
+<section class="projects" id="projects">
+  <div class="phead"><h2>Projects</h2><span class="phint">Click each project to learn more</span></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+/* a project's own page: it reuses the card look of the current theme, without the hover */
+.pageview{max-width:900px;margin:0 auto;padding:48px 28px 96px}
+.back{display:inline-flex;align-items:center;min-height:44px;font:500 15px var(--mono);color:var(--accent);text-decoration:none}
+.back:hover{text-decoration:underline}
+[data-world=terminal] .back::before{content:"//\00a0"}
+.card.page{cursor:auto;margin-top:12px;padding:28px}
+.card.page:hover,.card.page:focus-visible{box-shadow:none}
+.card.page h1{font-size:clamp(30px,4vw,42px);margin:6px 0 6px}
+.card.page h2{font-size:22px;margin:30px 0 8px}
+[data-world=terminal] .card.page h2::before{content:"// ";color:var(--mute);font-weight:400}
+[data-world=drawing] .card.page h2{border-bottom:1.5px solid var(--ink);padding-bottom:4px}
+.shot{display:block;width:100%;height:auto;margin:20px 0 4px;border:1.5px solid var(--line)}
+.photo{margin:20px 0 4px;aspect-ratio:16/9;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--mute);font:14px var(--mono)}
+.blank{color:var(--mute);font-style:italic}
+/* writeup on a project page */
+.lead p{margin:2px 0;font-size:clamp(17px,2vw,19px);line-height:1.45;max-width:62ch}
+.lead p:first-child{color:var(--ink)}
+.lead p+p{color:var(--mute)}
+.status{display:inline-block;margin:12px 0 0;padding:4px 10px;border:1.5px solid var(--accent);font:13px var(--mono);color:var(--ink)}
+.status b{color:var(--accent);font-weight:500}
+.status[hidden]{display:none}
+.quote{margin:18px 0 0;max-width:70ch;padding:4px 0 4px 18px;border-left:3px solid var(--accent)}
+.quote[hidden]{display:none}
+.quote blockquote{margin:0}
+.quote blockquote p{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}
+.quote blockquote p::before{content:"\201C"}
+.quote blockquote p::after{content:"\201D"}
+.quote figcaption{margin-top:6px;font:13px var(--mono);color:var(--mute)}
+.quote figcaption::before{content:"\2014\00a0"}
+.quote details{margin-top:10px}
+.quote summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px;display:flex;align-items:center}
+.quote details p{margin:6px 0 0;line-height:1.6;color:var(--mute);font-size:15px}
+.quote details p.sig{margin-top:12px;color:var(--ink);font-size:14px;line-height:1.45}
+[data-world=pcb] .status{border-radius:3px}
+.writeup p,.writeup li{max-width:70ch;line-height:1.65}
+.writeup ul{padding-left:20px}
+.writeup li{margin:6px 0}
+.writeup .eq{max-width:70ch;overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:6px 0}
+.writeup .katex{color:var(--ink)}
+.todo{color:var(--mute);font-style:italic}
+/* photo carousel on a project page */
+.car{margin:20px 0 4px;--carbg:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+.car:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.car-stage{position:relative;aspect-ratio:4/3;max-height:min(60vh,560px);width:100%;background:var(--carbg);border:1.5px solid var(--line);overflow:hidden;touch-action:pan-y}
+.car-stage a{display:block;width:100%;height:100%}
+.car-stage img{display:block;width:100%;height:100%;object-fit:contain}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px var(--mono);cursor:pointer;opacity:.9}
+.car-btn:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+.car-btn.prev{left:10px}.car-btn.next{right:10px}
+.car figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;margin-top:8px;font:14px var(--mono);color:var(--mute)}
+.car-cap{color:var(--ink)}
+.car-n{white-space:nowrap}
+.car-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:thin}
+.car-strip button{flex:0 0 auto;width:72px;height:54px;padding:0;border:1.5px solid var(--line);background:var(--carbg);opacity:.55;cursor:pointer}
+.car-strip button:hover{opacity:.85}
+.car-strip button[aria-current=true]{border-color:var(--accent);opacity:1}
+.car-strip img{display:block;width:100%;height:100%;object-fit:cover}
+[data-world=pcb] .car-stage,[data-world=pcb] .car-strip button{border-radius:3px}
+[data-world=pcb] .car-btn{border-radius:50%}
+[data-world=terminal] .car figcaption .car-cap::before{content:"// ";color:var(--mute)}
+.media{margin:14px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.media a{display:inline-flex;align-items:center;min-height:32px;color:var(--accent);font-size:15px}
+.plogo{display:block;width:200px;height:auto;margin:20px 0 4px;background:#fff;border:1.5px solid var(--line)}
+[data-world=pcb] .plogo{border-radius:4px}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:12px}
+.model{display:flex;flex-direction:column;gap:3px;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);padding:0 0 10px;background:var(--bg);overflow:hidden}
+.model[hidden]{display:none}
+.model img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;margin-bottom:6px}
+.model b,.model span,.model small{padding:0 10px}
+.model b{font-size:15px;line-height:1.3}
+.model span{font-size:13px;line-height:1.4;color:var(--mute)}
+.model small{font:12px var(--mono);color:var(--accent);margin-top:auto;padding-top:4px}
+.model:hover,.model:focus-visible{border-color:var(--accent)}
+[data-world=pcb] .model{border-radius:4px}
+.showall{margin-top:14px;min-height:44px;padding:0 18px;border:1.5px solid var(--line);background:none;color:var(--accent);font:500 14px var(--mono);cursor:pointer}
+.showall:hover{border-color:var(--accent)}
+[data-world=pcb] .showall{border-radius:22px}
+[data-world=terminal] .showall::before{content:"// ";color:var(--mute)}
+[data-world=terminal] .media a::before{content:">";display:inline-block;margin-right:1ch;color:var(--mute)}
+</style>
+<section class="pageview" id="pageview" hidden>
+  <a class="back" href="#" id="back">Back to projects</a>
+  <article class="card page" id="page"></article>
+</section>
+
+<footer class="foot">
+  <p>Email: <a href="mailto:fhpwarren08@gmail.com">fhpwarren08@gmail.com</a></p>
+  <nav aria-label="Other links">
+    <a href="https://github.com/franklin-warren">GitHub</a>
+    <a href="https://www.linkedin.com/in/franklin-warren/">LinkedIn</a>
+    <a href="https://makerworld.com/en/@froggo3dp">MakerWorld</a>
+  </nav>
+</footer>
+<style>
+/* awards under the intro */
+.awards{list-style:none;margin:-8px 0 22px;padding:0;max-width:460px;display:grid;gap:4px;font:14px/1.45 var(--mono);color:var(--ink)}
+.awards li{display:flex;gap:10px}
+.awards li::before{content:"";flex:0 0 8px;height:8px;margin-top:.45em;background:var(--accent)}
+[data-world=drawing] .awards li::before{border-radius:50%}
+[data-world=terminal] .awards li::before{content:"*";flex:0 0 auto;height:auto;margin:0;background:none;color:var(--accent)}
+/* contact footer on every view */
+.foot{max-width:1240px;margin:0 auto;padding:22px 28px 40px;border-top:1.5px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;font:14px var(--mono);color:var(--mute)}
+.foot p{margin:0}
+.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.foot nav a{color:var(--mute)}
+.foot a:hover{color:var(--accent)}
+[data-world=terminal] .foot p::before{content:"// ";color:var(--mute)}
+</style>
+
+<script>
+{
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const ln = document.getElementById('ln'), lt = document.getElementById('lt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
+let data, N, scale = 1, ox = 0, oy = 0, dpr = 1, done, dctx;
+let layer = 0, t0 = 0, raf = 0, paths = [], total = 0;
+let theta = 0, cs = 1, sn = 0;   // turn of the part about its vertical axis
+// it makes exactly one full turn over the print, easing in and out, so it ends facing forward.
+// TURNS: how many full turns; grabbing it hands control to you
+const TURNS = 1;
+let spinOn = true, tStart = 0, TOTAL = 1, asked = false;
+const ease = p => p * p * (3 - 2 * p);   // smoothstep: slow start, slow finish
+let pal = {};                            // the part's colours, from the current world's CSS
+
+// time per layer in ms
+// fast through the legs, slow through the body, fast again at the top.
+// MID: where the slow part centres (0 = bottom, 1 = top); SPREAD: how wide it is; PEAK: ms per layer at its slowest
+const MID = 0.57, SPREAD = 0.13, PEAK = 100;
+const dur = i => 8 + PEAK * Math.exp(-((((i / N) - MID) / SPREAD) ** 2));
+
+const P = (x, y, z) => {
+  const a = x * cs - y * sn, b = x * sn + y * cs;
+  return [ox + (a - b) * C30 * scale, oy + ((a + b) * S30 - z) * scale];
+};
+
+function readPalette() {
+  const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
+  pal = { part: v('--part'), l0: +v('--l0'), l1: +v('--l1'), edge: v('--edge'), tool: v('--tool'), ink: v('--ink') };
+}
+
+function fit() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  // projected extent of every outline point at every turn, at scale 1, so the size never jumps while it rotates
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let q = 0; q < 24; q++) {
+    const c = Math.cos(q * Math.PI / 12), n = Math.sin(q * Math.PI / 12);
+    data.layers.forEach((L, i) => {
+      const z = (i + 1) * data.step;
+      for (const r of L.o) for (let k = 0; k < r.length; k += 2) {
+        const a = r[k] * c - r[k + 1] * n, b = r[k] * n + r[k + 1] * c;
+        const px = (a - b) * C30, py = (a + b) * S30 - z;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+    });
+  }
+  scale = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0)) * 0.92;
+  ox = cv.width / 2 - ((x0 + x1) / 2) * scale; oy = cv.height / 2 - ((y0 + y1) / 2) * scale;
+  done = new OffscreenCanvas(cv.width, cv.height); dctx = done.getContext('2d');
+  for (let i = 0; i < layer; i++) bake(i);
+}
+
+function shade(i, light) {
+  const l = pal.l0 + (i / N) * (pal.l1 - pal.l0) + (light ? 6 : 0);
+  return `hsl(${pal.part} ${l}%)`;
+}
+
+function ring(c, pts, z) {
+  for (let k = 0; k < pts.length; k += 2) {
+    const [x, y] = P(pts[k], pts[k + 1], z);
+    k ? c.lineTo(x, y) : c.moveTo(x, y);
+  }
+  c.closePath();
+}
+
+// a finished layer: solid top face + a darker edge, so the stack shows layer lines on its sides
+function bake(i) {
+  const L = data.layers[i], z = (i + 1) * data.step;
+  dctx.beginPath(); L.o.forEach(p => ring(dctx, p, z));
+  dctx.fillStyle = shade(i, i === N - 1); dctx.fill('evenodd');
+  dctx.strokeStyle = pal.edge; dctx.lineWidth = Math.max(.6, scale * .12); dctx.stroke();
+}
+
+// the current layer becomes one long toolpath: outer walls, inner walls, then infill
+function plan(i) {
+  const L = data.layers[i], z = (i + 1) * data.step;
+  paths = []; total = 0;
+  for (const p of [...L.o.map(r => [...r, r[0], r[1]]), ...L.w.map(r => [...r, r[0], r[1]]), ...L.f]) {
+    const pts = [];
+    for (let k = 0; k < p.length; k += 2) pts.push(P(p[k], p[k + 1], z));
+    let len = 0;
+    for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k-1][0], pts[k][1] - pts[k-1][1]);
+    paths.push({ pts, len }); total += len;
+  }
+}
+
+function drawTrace(frac) {
+  let left = total * frac;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = pal.tool; ctx.lineWidth = Math.max(1.4, scale * .45);
+  for (const { pts, len } of paths) {
+    if (left <= 0) break;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    let run = left;
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, ay] = pts[k - 1], [bx, by] = pts[k], d = Math.hypot(bx - ax, by - ay);
+      if (run < d) { const f = run / d; ctx.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); run = 0; break; }
+      ctx.lineTo(bx, by); run -= d;
+    }
+    ctx.stroke(); left -= len;
+  }
+}
+
+function show(i) {
+  ln.textContent = Math.min(i + 1, N);
+}
+
+function rebake() {
+  dctx.clearRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < Math.min(layer, N); i++) bake(i);
+}
+
+function frame(t) {
+  if (!t0) t0 = t;
+  if (!tStart) tStart = t;
+  const spinning = spinOn && (!reduce || asked) && layer < N;
+  if (spinning) {
+    const p = Math.min(1, (t - tStart) / TOTAL);
+    theta = 2 * Math.PI * TURNS * ease(p); cs = Math.cos(theta); sn = Math.sin(theta);
+    rebake();
+    plan(layer);
+  }
+  let f = (t - t0) / dur(layer);
+  while (f >= 1 && layer < N) {                    // finish layers we skipped past
+    bake(layer); t0 += dur(layer); layer++;
+    if (layer < N) plan(layer);
+    f = (t - t0) / dur(layer);
+  }
+  if (spinning && layer >= N) {            // finished this frame: land exactly facing forward
+    theta = 0; cs = 1; sn = 0; rebake();
+  }
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(done, 0, 0);
+  cancelAnimationFrame(raf);
+  if (layer < N) { drawTrace(f); show(layer); raf = requestAnimationFrame(frame); }
+  else show(N - 1);
+}
+
+function start(byClick) {
+  cancelAnimationFrame(raf);
+  asked = !!byClick;   // with reduced motion on, only a click plays the print and the spin
+  layer = 0; t0 = 0; tStart = 0; spinOn = true;
+  theta = 0; cs = 1; sn = 0;               // every print starts (and so ends) facing forward
+  dctx.clearRect(0, 0, cv.width, cv.height);
+  if (reduce && !byClick) { while (layer < N) bake(layer++); frame(0); return; }   // reduced motion: no autoplay, but Replay still plays
+  plan(0); raf = requestAnimationFrame(frame);
+}
+
+function skip() {
+  cancelAnimationFrame(raf);
+  if (spinOn) { theta = 0; cs = 1; sn = 0; }   // skipping ends the turn too: straight to facing forward
+  layer = N; rebake();
+  frame(performance.now());
+}
+
+// the part takes the current world's colours; called when the world changes
+function recolour() {
+  readPalette();
+  if (!data) return;
+  rebake();
+  if (layer >= N) frame(performance.now());
+}
+document.addEventListener('worldchange', recolour);
+readPalette();
+
+// layers-packed.json: the slices packed as varint deltas in quarter-millimetres, base64 (about a quarter of plain JSON)
+function unpack(buf) {
+  const b = new Uint8Array(buf), f = new Float32Array(buf.slice(4, 20));
+  let p = 20;
+  const uv = () => { let n = 0, s = 1, c; do { c = b[p++]; n += (c & 127) * s; s *= 128; } while (c & 128); return n; };
+  const sv = () => { const n = uv(); return n % 2 ? -(n + 1) / 2 : n / 2; };
+  const n = uv(), layers = [];
+  for (let i = 0; i < n; i++) {
+    const L = {};
+    for (const k of 'owf') {
+      const rings = L[k] = [], nr = uv();
+      for (let j = 0; j < nr; j++) {
+        const np = uv(), r = new Array(np * 2);
+        for (let m = 0, x = 0, y = 0; m < np; m++) { x += sv(); y += sv(); r[2 * m] = x / 4; r[2 * m + 1] = y / 4; }
+        rings.push(r);
+      }
+    }
+    layers.push(L);
+  }
+  return { size: [f[0], f[1], f[2]], step: f[3], layers };
+}
+fetch('layers-packed.json').then(r => r.json()).then(j => unpack(Uint8Array.from(atob(j.data), c => c.charCodeAt(0)).buffer)).then(d => {
+  data = d; N = d.layers.length; lt.textContent = N;
+  TOTAL = 0; for (let i = 0; i < N; i++) TOTAL += dur(i);   // whole print, in ms
+  // opened straight onto a project page, the canvas has no size yet: start the print once it is shown
+  let started = false;
+  const go = () => { fit(); started = true; start(); };
+  if (cv.clientWidth) go();
+  new ResizeObserver(() => {
+    if (!cv.clientWidth) return;            // hidden on a project page: skip
+    if (!started) return go();
+    fit(); layer < N ? plan(layer) : frame(0);
+  }).observe(cv);
+});
+
+document.getElementById('replay').addEventListener('click', e => { e.stopPropagation(); start(true); document.dispatchEvent(new Event('pcbflash')); });
+
+// rotate: drag sideways, or arrow keys when the part has focus
+let drag = null, moved = false, queued = false;
+function turn(by) {
+  spinOn = false;                          // you have it now: no more auto-spin until Replay
+  theta += by; cs = Math.cos(theta); sn = Math.sin(theta);
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {            // redraw at most once a frame
+    queued = false;
+    rebake();
+    if (layer < N) plan(layer); else frame(performance.now());   // mid-print, the running animation draws it
+  });
+}
+cv.addEventListener('pointerdown', e => { drag = e.clientX; moved = false; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
+cv.addEventListener('pointermove', e => {
+  if (drag === null) return;
+  const dx = e.clientX - drag;
+  if (Math.abs(dx) > 3) moved = true;
+  if (moved) { turn(dx * 0.01); drag = e.clientX; }
+});
+const stop = () => { drag = null; cv.classList.remove('grab'); };
+cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+cv.addEventListener('click', () => { if (!moved) layer < N ? skip() : start(true); });
+cv.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -0.15 : 0.15); }
+});
+}
+</script>
+
+<script>
+{
+// a band along the top and bottom of the screen, drawn in the current look, with a signal that runs along it now and then:
+// the top one from the left, the bottom one from the right.
+//   board:    a bus of three copper traces with vias, the signal is a glow along the traces
+//   drawing:  a dimension line with extension lines and arrowheads, the signal runs along it
+//   terminal: a row of hex bytes (my name and program in ASCII), the signal lights them up as it passes
+const NS = 'http://www.w3.org/2000/svg', H = 44, PULSE = 150;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // same layout on every load
+const el = (svg, tag, attrs, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  svg.append(e); return e;
+};
+// a pulse that runs along a path: parked just off one end, animated to just off the other
+function runner(svg, d, bottom) {
+  const g = el(svg, 'path', { d, class: 'pl' });
+  const len = g.getTotalLength(), from = bottom ? -len : PULSE, to = bottom ? PULSE : -len;
+  g.style.strokeDasharray = `${PULSE} ${len + PULSE}`; g.style.strokeDashoffset = from;
+  return { kind: 'path', g, from, to };
+}
+
+function board(svg, W, seed, bottom) {
+  const r = seeded(seed), lanes = [0, 7, 14], base = bottom ? H - 28 : 14;
+  const pts = lanes.map(() => []), vias = [];
+  const at = (x, o) => lanes.forEach((l, k) => pts[k].push([x, base + l + o]));
+  let x = 0, off = 0;
+  at(0, 0);
+  for (;;) {
+    x += 70 + r() * 180;                                   // a straight run
+    if (x + 10 >= W) { at(W, off); break; }
+    at(x, off);
+    const next = off ? 0 : (r() < 0.5 ? -8 : 8);           // then a 45-degree jog
+    x += Math.abs(next - off); off = next; at(x, off);
+    if (r() < 0.4) { const k = Math.floor(r() * 3); vias.push([x + 14 + r() * 30, base + lanes[k] + off]); }
+  }
+  const ds = pts.map(p => 'M' + p.map(q => q.join(',')).join('L'));
+  ds.forEach(d => el(svg, 'path', { d, class: 'tr' }));
+  const pulses = ds.map(d => runner(svg, d, bottom));
+  vias.forEach(([cx, cy]) => el(svg, 'circle', { cx, cy, r: 3.2, class: 'via' }));
+  return pulses;
+}
+
+function drawing(svg, W, bottom) {
+  const y = bottom ? 18 : 26, x0 = 24, x1 = W - 24, a = 9;
+  el(svg, 'path', { d: `M${x0},${y - 14}V${y + 10}M${x1},${y - 14}V${y + 10}`, class: 'dim' });          // extension lines
+  el(svg, 'path', { d: `M${x0},${y}H${x1}`, class: 'dim' });                                             // dimension line
+  const pulse = runner(svg, `M${x0},${y}H${x1}`, bottom);
+  el(svg, 'path', { d: `M${x0},${y}l${a},-3v6zM${x1},${y}l-${a},-3v6z`, class: 'arrow' });               // arrowheads
+  return [pulse];
+}
+
+function terminal(svg, W, bottom) {
+  const msg = bottom ? 'MECHATRONICS ENGINEERING, UNIVERSITY OF WATERLOO. ' : 'FRANKLIN WARREN. HEXAPOD. SLICER. ';
+  const y = bottom ? 26 : 26, step = 26, bytes = [];
+  for (let k = 0, x = 14; x < W - 10; k++, x += step)
+    bytes.push(el(svg, 'text', { x, y, class: 'byte' }, msg.charCodeAt(k % msg.length).toString(16).toUpperCase().padStart(2, '0')));
+  return [{ kind: 'bytes', bytes, W, bottom }];
+}
+
+function draw(b) {
+  const W = b.svg.clientWidth, world = document.documentElement.dataset.world;
+  b.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  b.svg.replaceChildren();
+  b.pulses = world === 'pcb' ? board(b.svg, W, b.seed, b.bottom)
+           : world === 'terminal' ? terminal(b.svg, W, b.bottom)
+           : drawing(b.svg, W, b.bottom);
+}
+
+const buses = [
+  { svg: document.getElementById('busTop'), seed: 9641, bottom: false },
+  { svg: document.getElementById('busBot'), seed: 2026, bottom: true },
+];
+for (const b of buses) { draw(b); new ResizeObserver(() => draw(b)).observe(b.svg); }
+document.addEventListener('worldchange', () => buses.forEach(draw));
+
+function flash(b) {
+  b.pulses.forEach((p, k) => {
+    if (p.kind === 'path') {
+      p.g.animate([{ strokeDashoffset: p.from }, { strokeDashoffset: p.to }], { duration: 1300, delay: k * 70, easing: 'ease-in' });
+    } else {                                 // light each byte as the signal reaches it
+      p.bytes.forEach(t => {
+        const x = +t.getAttribute('x'), at = (p.bottom ? p.W - x : x) / p.W;
+        t.animate([{ fill: 'var(--signal)', opacity: 1 }, { opacity: 0.35 }], { duration: 500, delay: at * 1300, easing: 'ease-out' });
+      });
+    }
+  });
+}
+
+// now and then: every 4 to 8 seconds, each side on its own clock
+function every(b, wait) {
+  setTimeout(() => { flash(b); every(b, 4000 + Math.random() * 4000); }, wait);
+}
+if (!reduce) { every(buses[0], 700); every(buses[1], 2600); }
+
+// Replay, or picking a field, sends a signal along both, even with reduced motion on, because you asked for it
+document.addEventListener('pcbflash', () => { flash(buses[0]); setTimeout(() => flash(buses[1]), 500); });
+}
+</script>
+
+<script>
+{
+// projects, their fields (most relevant first) and a .cpp file name for the terminal look
+const M = 'mechanical', E = 'electrical', S = 'software';
+// each line says which field(s) it belongs to; [] is an overview line that always shows at full strength
+// gallery: [file name, caption, fields]. On a project page the picked field's images come first; a pinned one always leads
+const G = (dir, list) => list.map(([name, cap, f]) => ({ src: `img/${dir}/${name}.jpg`, s: `img/${dir}/${name}-s.jpg`, cap, f }));
+const projects = [
+  { id: 'hexapod', title: '18-DOF hexapod crawler', when: 'Jul 2026 to present', tags: [M, E, S],
+    photo: 'img/hexapod.jpg', thumb: 'img/hexapod-card.jpg', alt: 'The hexapod standing on carpet, black printed body and legs with red servos, a PCB ruler in front for scale',
+    dir: 'hexapod',
+    repo: 'https://github.com/franklin-warren/18DOF-Mobile-Hexapod', writeup: true,
+    gallery: [{ src: 'img/hexapod.jpg', s: 'img/hexapod/cover-s.jpg', cap: 'The assembled hexapod', f: [M, E, S], pin: true },
+      ...G('hexapod', [
+        ['cad-iso', 'Full assembly in CAD', [M]],
+        ['cad-front', 'Front view in CAD', [M]],
+        ['reach-cloud', 'Every point one leg can reach (about 870 000), plotted in CloudCompare', [S, M]],
+        ['electronics-bay', 'The 2-board stack in place inside the body (CAD)', [E, M]],
+        ['pcb-stack', 'The 2-board stack: logic on top, power underneath', [E]],
+        ['top-board', 'Logic board layout: ESP32-S3, IMU, LiDAR, time-of-flight and foot sensor connections', [E]],
+        ['power-board', 'Power board (100 × 80 mm) with two PCA9685 servo drivers', [E]],
+        ['cycloid', 'The cycloidal step profile, worked out in Desmos', [S]],
+        ['matrix-revolve', 'Notebook: the rotation bug in the body-centric IK', [S]],
+        ['revolve-test', 'Notebook: drawing foot paths on a whiteboard to test coxa offsets', [S]],
+        ['test-rig', 'Notebook: the single-leg test rig', [S]],
+        ['coxa-layout', 'Notebook: coxa range, stride and chassis length', [M]],
+        ['schematic-top', 'Logic board schematic', [E]],
+        ['schematic-detail', 'Schematic detail: foot sensors, power, IMU and LiDAR', [E]]])],
+    media: [['Walkthrough video (Google Drive)', 'https://drive.google.com/file/d/1R8LIc6dlmES_6KmEAEqcxywUw9GedAyd/view?usp=drive_link'],
+            ['Video of two legs walking (GitHub)', 'https://github.com/user-attachments/assets/c0b8d58c-5718-43e7-b491-6766b3c93bf8'],
+            ['STEP assembly and board files (Google Drive)', 'https://drive.google.com/drive/folders/1-5ccQgtat7KWImv0UO3M1iz52NkRRpyl?usp=drive_link']],
+    lines: [[[S, E], 'Cut current spikes at the ends of each step by about 500 mA per leg with a cycloidal step path.'],
+            [[E], 'Stopped brownouts with a 2-PCB stack-up that handles servo draw and sensor data at the same time.'],
+            [[S], 'Derived and programmed an inverse kinematics engine in both leg-centric and body-centric frames.'],
+            [[S], 'Computed 870 000-point leg reachability clouds in Python for step planning.'],
+            [[E, S], 'Designing step and cliff detection from force-sensing feet and a downward time-of-flight sensor.'],
+            [[E, S], 'Split the work between a Raspberry Pi Zero (gait planning and IK) and an ESP32-S3 (servos, sensors and lights).'],
+            [[M], 'Sized the servos for the worst case of three legs carrying the whole robot, which called for 40 kg·cm servos.'],
+            [[M], 'Load-tested printed PETG plates to find where extra walls stopped adding stiffness, which cut leg weight with 4 walls and 30% gyroid.'],
+            [[M], 'Tuned the TPU feet to 3 walls and 20% gyroid so they squish under the robot\'s weight without falling apart.'],
+            [[M], 'Used herringbone-knurled heat-set inserts after straight-knurled ones pulled out, and designed snap-together submodules to cut part count.']] },
+  { id: 'wutt', title: 'Underwater robot PCB (WUTT)', when: 'Sep 2026 to present', tags: [E],
+    dir: 'wutt_imu_board', writeup: true,
+    lines: [[[], 'Designing an IMU breakout and sensor junction board for the Waterloo Underwater Technology Team\'s sub in Altium Designer.'],
+            [[E], 'Chose the ICM-42670-P for its FSYNC input, which puts the IMU on the same clock as the sub\'s 2 RealSense cameras.'],
+            [[E], 'Used a solid ground plane under 3 buses (I2C, SPI and UART), with decoupling at the IMU\'s pins so thruster load cannot reset it.'],
+            [[E], 'Added ESD protection on every connector, and kept the parts cost below one off-the-shelf breakout.']] },
+  { id: 'chrono', title: 'Chronograph class set', when: 'Nov 2025 to May 2026', tags: [E, M, S],
+    dir: 'chronograph', writeup: true, thumb: 'img/chrono/card.jpg', alt: 'Finished chronographs on a table: printed housings with a 9 V battery and an LCD',
+    gallery: G('chrono', [
+      ['class-set', 'The 6 finished chronographs', [M, E]],
+      ['pcb', 'The custom PCB (made by JLCPCB) with the LCD', [E]],
+      ['prototype', 'Breadboard prototype reading 11.1 m/s', [E, S]]]),
+    lines: [[[], 'Built a class set of 6 chronographs for Highland Secondary\'s physics department as a self-directed project.'],
+            [[], 'Each unit cost $21 in parts, compared to $30–80 for commercial units.'],
+            [[], 'Donated the set, which my physics teacher says saved the department more than $200.'],
+            [[], 'Compared several build configurations and their costs in an Excel budget.'],
+            [[E, M], 'Timed objects between two Adafruit break-beam sensors set 10 cm apart, so any size of object works. Single-sensor units need to know the projectile\'s length.'],
+            [[M], 'Designed dovetail adaptors sized to fit the class\'s Nerf blasters, plus blank adaptors for marbles and other objects.'],
+            [[M], 'Added a spring-loaded battery bay so the battery comes out easily while the units sit in storage.'],
+            [[E], 'Designed a custom PCB for external manufacture.'],
+            [[E], 'Fixed the LCD scrambling on button presses with a 100 nF decoupling capacitor across the LCD\'s VIN and GND, leads trimmed short.'],
+            [[S], 'Wrote non-blocking firmware that polls the sensors and times with millis(), and debounced every button in software as well as with capacitors.'],
+            [[], 'Led it from first prototype through CAD, electronics, software, production and testing.']] },
+  { id: 'ender', title: 'Ender 3 conversions: PCB milling and titanium anodizing', when: 'Side project', tags: [M],
+    dir: 'ender3_cnc', writeup: true, thumb: 'img/ender/card.jpg', alt: 'PCB traces milled into copper board on the converted printer',
+    gallery: G('ender', [
+      ['spindle', 'The 3D-printed Dremel mount on the Ender 3', [M]],
+      ['milled-pcb', 'Traces milled into copper board', [M, E]],
+      ['anodizing-setup', 'Anodizing setup: the gantry holds the part in the electrolyte', [M]],
+      ['anodized-cube', 'A titanium cube mid-anodize', [M]]]),
+    lines: [[[M], 'Converted an Ender 3 into a CNC mill with a custom Dremel spindle mount to mill PCBs.'],
+            [[M, S], 'Generated toolpaths in Fusion CAM and hand-edited the G-code to add bit changes and keep each run under 30 minutes.'],
+            [[M], 'Repurposed the gantry for titanium anodizing.']] },
+  { id: 'froggo', title: 'Froggo 3D Printing', when: 'Sep 2023 to present', tags: [M],
+    dir: 'froggo_3d', writeup: true, mw: 'https://makerworld.com/en/@froggo3dp',
+    thumb: 'img/froggo/card.jpg', alt: 'Froggo 3D Printing logo: a frog on the bed of a 3D printer',
+    logo: 'img/froggo/logo.jpg',
+    // most impressive first; downloads as shown on MakerWorld in Dec 2026
+    models: [
+      ['sierpinski-pyramid', 'Factor 6 Sierpinski Pyramid', 'My entry for a 2024 math contest: a Sierpinski pyramid with 46,656 triangles. I stopped at factor 6, since factor 7 was not practical to print.', 743, '517709-factor-6-sierpinski-pyramid'],
+      ['unit-circle-clock', 'Unit Circle (π) Clock', 'A clock that reads in radians around the unit circle. It is five parts and runs clockwise or counterclockwise (a Bambu clock kit or a dollar-store movement both work).', 21, '858822-unit-circle-p-clock-cw-and-ccw'],
+      ['fractal-cube', 'Fractal Cube (F4)', 'A Sierpinski carpet built out into a cube. Physical limits capped it at factor 4; the black one is a half-scale copy.', 113, '552618-fractal-cube-f4'],
+      ['squiggly-spider-v2', 'Articulated Squiggly Spider v2', 'The second version of my articulated spider, redesigned in Fusion 360. Each one prints in place in about an hour with roughly 15 g of filament, and there is a giant version as well.', 138, '696863-articulated-squiggly-spider-v2-and-giant-version'],
+      ['lobster', 'Articulated Lobster', 'A print-in-place lobster. The claw opens and closes, so it can hold small objects.', 139, '375865-articulated-print-in-place-lobster'],
+      ['herringbone-gear', 'Herringbone Gear Fidget', 'A small herringbone gear fidget that shows how the gears mesh. The gears drop into the base at a pause in the print.', 7, '521061-herringbone-gear-fidget'],
+      ['spiral-fidget', 'Spiral Fidget', 'Flip it and it spirals down the screw. It is three printed parts with no glue or hardware, and it doubles as a simple linear actuator.', 61, '387366-satisfying-spiral-fidget-toy'],
+      ['flexy-octopus', 'Super Flexy Octopus', 'An articulated octopus designed in Fusion 360. The joints come off the plate already moving, but it needs a clean bed (or glue) to stay stuck down.', 60, '704377-super-flexy-octopus'],
+      ['snake', 'Articulated Snake with Scales', 'A print-in-place snake with textured scales. It prints with no supports, in several sizes.', 20, '241744-flexible-articulated-snake-with-scales-many-versio'],
+      ['slug', 'Articulated Slug', 'A print-in-place slug. It is strong, flexible and fairly quick to print, and it makes a satisfying sound when it moves.', 23, '697229-articulated-satisfying-slug'],
+      ['squid-fidget', 'Valentine\'s Day Click Fidget', 'A multicolour click fidget with a heart on the button. It takes about 30 minutes and 10 g to print.', 9, '1006639-squid-game-valentine-s-day-fidget'],
+      ['ptfe-clips', 'PTFE Tubing Clips (4 mm)', 'Wall clips for 4 mm PTFE tubing. They also hold AMS tubing in place, and the screw holes fit 8 mm screw heads.', 55, '521979-ptfe-tubing-storage-clips-4mm'],
+      ['make-anything-articulated', 'Make Anything Articulated', 'A short guide to making almost any model articulated in Tinkercad (2D or 3D). It works well as a project for kids.', 52, '247905-make-anything-articulated'],
+      ['squiggly-spider', 'Squiggly Spider (v1)', 'The first version of my articulated spider. Version 2 replaced it, but this is where the design started.', 12, '241807-squiggly-spider-articulated-cartoon-ey-spider']],
+    lines: [[[], 'Design and printing business: classroom aids, commissions and replacement parts.'],
+            [[M], 'Reinforced replacement parts at their weak points to outlast the originals.'],
+            [[M], 'Found through test prints that 0.15 mm of clearance works for print-in-place joints.'],
+            [[M], 'Printed in PLA, PETG, TPU, PC and resin, and post-processed every part.'],
+            [[M], 'Got a resin fractal design printing after 8+ failed attempts by redesigning it for SLA and keeping the resin warm.'],
+            [[], 'Over 1,400 model and 1,100 print profile downloads on MakerWorld.']] },
+  { id: 'first', title: 'FIRST Robotics Team 9641', when: 'Oct 2023 to Jun 2026', tags: [M],
+    dir: 'first_9641', writeup: true,
+    lines: [[[], 'Team captain and mechanical design lead. Qualified for the World Championships.'],
+            [[M], 'Designed parts for sheet metal, plate welding and laser/plasma cutting.'],
+            [[M], 'Repaired a snapped wooden front plate at competition with a scrap-aluminum brace, JB Weld and zip ties.']] },
+  { id: 'skills', title: 'Skills Canada Mobile Robotics', when: 'Sep 2024 to Apr 2026', tags: [M, E, S],
+    dir: 'skills_canada', writeup: true, thumb: 'img/skills/card.jpg', alt: 'Top view of the competition robot: chain drive over the electronics, plywood and printed parts',
+    gallery: G('skills', [
+      ['top', 'Top view', [M, S]],
+      ['side', 'Side view', [M]],
+      ['front', 'Front view', [M]]]),
+    lines: [[[], 'Qualified for provincials two years in a row, placing 4th in the first year.'],
+            [[M, E], 'Salvaged lead screws and stepper motors from old 3D printers and worked out the pinout and current limit of their A4988 clone drivers.'],
+            [[M], 'Lifted an offset 1–2 kg load on two lead screws chained together at the top, so a skipped step could not jam the lift.'],
+            [[M], 'Built several kinds of linear motion, including belt drives, rack and pinion and lead screws.'],
+            [[M], 'Designed a claw that opens and closes on an Archimedean spiral, like a lathe chuck, to grip cylinders from the inside or outside.'],
+            [[E], 'Made PCBs in-house with toner transfer and an ammonium persulphate etch, rather than paying for a rush order.'],
+            [[S, E], 'Built a custom macropad-style controller over ESP-NOW, with buttons for homing, preset positions and manual adjustment.'],
+            [[E, S], 'Stepped a 5 V VEX output down to the ESP32\'s 3.3 V with a voltage divider and read it as a button press, so the VEX controller could also run the ESP32 side.']] },
+];
+const worldOf = { mechanical: 'drawing', electrical: 'pcb', software: 'terminal' };
+const label = { mechanical: 'Mechanical', electrical: 'Electrical', software: 'Software' };
+const grid = document.getElementById('grid');
+const buttons = [...document.querySelectorAll('.tags button')];
+
+// the GitHub mark from my resume, beside the date, for projects with a repo
+const repoLink = p => (p.repo ? `<a class="gh" href="${p.repo}" target="_blank" rel="noopener"><i aria-hidden="true"></i>GitHub</a>` : '')
+  + (p.mw ? `<a class="gh mw" href="${p.mw}" target="_blank" rel="noopener"><i aria-hidden="true"></i>MakerWorld</a>` : '');
+
+// the order of the cards: the hexapod always first, then the order that shows each field at its best.
+// Projects not in a field's list follow in the All order, faded.
+const STACK = ['wutt', 'first'];   // short cards, stacked in one cell
+const ORDER = {
+  '':         ['hexapod', 'chrono', 'wutt', 'first', 'skills', 'froggo', 'ender'],
+  mechanical: ['hexapod', 'first', 'froggo', 'ender', 'chrono', 'skills'],
+  electrical: ['hexapod', 'chrono', 'wutt', 'skills'],
+  software:   ['hexapod', 'skills', 'chrono'],
+};
+let posOf = {};   // where each card sits right now, so its label counts in display order
+
+// a card's label counts down the page in display order: Detail A, B, C on the drawing, U1, U2, U3 on the board
+function cardRef(p, world) {
+  const i = posOf[p.id] ?? 0;
+  return world === 'pcb' ? 'U' + (i + 1) : world === 'terminal' ? p.dir : 'ABCDEFG'[i];
+}
+
+// a card's lines, grouped by field: overview first, then the picked field, then the rest, fainter
+function groupName(g, k, world) {
+  if (world === 'drawing') { const L = 'ABCDEFG'[k]; return `Section ${L}–${L}: ${label[g]}`; }
+  if (world === 'pcb') return `NET_${label[g].toUpperCase()}`;
+  return label[g];   // the terminal adds the // in CSS
+}
+
+function groups(p, tag) {
+  const world = document.documentElement.dataset.world;
+  const order = ['', ...(tag ? [tag] : []), ...[M, E, S].filter(t => t !== tag)];
+  const into = {};
+  for (const [kinds, text] of p.lines) {
+    const g = !kinds.length ? '' : (tag && kinds.includes(tag) ? tag : kinds[0]);
+    (into[g] = into[g] || []).push(text);
+  }
+  let k = 0;
+  return order.filter(g => into[g]).map(g => `
+      <div class="grp${tag && g && g !== tag ? ' faint' : ''}">
+        ${g ? `<div class="gl">${groupName(g, k++, world)}</div>` : ''}
+        <ul>${into[g].map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>`).join('');
+}
+
+function render(tag) {
+  const world = document.documentElement.dataset.world;
+  // matching projects first, best match first; the rest keep their order and fade back
+  let ids = [...ORDER[tag], ...ORDER[''].filter(id => !ORDER[tag].includes(id))];
+  // the two short cards share one grid cell, stacked, so neither leaves a gap beside a tall card
+  const [a, b] = STACK, first = ids.find(id => STACK.includes(id));
+  ids = ids.filter(id => !STACK.includes(id) || id === first);
+  ids.splice(ids.indexOf(first) + 1, 0, first === a ? b : a);
+  posOf = Object.fromEntries(ids.map((id, i) => [id, i]));
+  const card = p => `
+    <article class="card${tag && !p.tags.includes(tag) ? ' off' : ''}" id="${p.id}" tabindex="0">
+      <span class="more" aria-hidden="true">Click to read more</span>
+      ${p.thumb ? `<img class="thumb" src="${p.thumb}" alt="${p.alt}" loading="lazy">` : ''}
+      ${world === 'pcb' ? '' : `<div class="ref">${cardRef(p, world)}</div>`}
+      <h3>${world === 'pcb' ? `<span class="ref">${cardRef(p, world)}</span>` : ''}${p.title}</h3>
+      <div class="meta"><span class="when">${p.when}</span>${repoLink(p)}</div>
+      <div class="chips">${p.tags.map(t => `<span class="${t === tag ? 'on' : ''}">${label[t]}</span>`).join('')}</div>
+      ${groups(p, tag)}
+    </article>`;
+  const cells = [];
+  ids.forEach(id => {
+    const p = projects.find(q => q.id === id);
+    if (id === first) cells.push(`<div class="stack">${card(p)}`);
+    else if (STACK.includes(id)) cells.push(`${card(p)}</div>`);
+    else cells.push(card(p));
+  });
+  grid.innerHTML = cells.join('');
+}
+
+// button text per look: connector pins on the board, short enum names in the terminal (so Field:: still fits on one line)
+const pins = { '': 'J1 ALL', mechanical: 'J2 MECH', electrical: 'J3 ELEC', software: 'J4 SW' };
+const enums = { '': 'All', mechanical: 'Mech', electrical: 'Elec', software: 'SW' };
+function relabel(world) {
+  buttons.forEach(b => {
+    const t = b.dataset.tag;
+    b.textContent = world === 'pcb' ? pins[t] : world === 'terminal' ? enums[t] : (label[t] || 'All');
+  });
+}
+
+function pick(tag, fromClick) {
+  const world = worldOf[tag] || document.documentElement.dataset.world;   // All keeps the current look
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tag === tag)));
+  if (document.documentElement.dataset.world !== world) {
+    document.documentElement.dataset.world = world;
+    document.dispatchEvent(new Event('worldchange'));
+    relabel(world);
+    if (fromClick) document.dispatchEvent(new Event('pcbflash'));
+  }
+  render(tag);
+}
+
+buttons.forEach(b => b.addEventListener('click', () => {
+  const tag = b.dataset.tag;
+  try { history.replaceState(null, '', tag ? '#' + tag : location.pathname + location.search); } catch (e) {}
+  pick(tag, true); lastTag = tag;
+}));
+
+// each project's own page, to fill in later: the summary from its card, then headings with blanks
+const SECTIONS = ['Why I built it', 'Design decisions', 'Problems and fixes', 'Results', 'What I would change'];
+const screen = document.querySelector('.screen'), list = document.getElementById('projects');
+const view = document.getElementById('pageview'), page = document.getElementById('page');
+let lastTag = '', lastCard = '';
+
+function openPage(id) {
+  const p = projects.find(q => q.id === id), world = document.documentElement.dataset.world;
+  page.innerHTML = `
+    <div class="ref">${cardRef(p, world)}</div>
+    <h1>${p.title}</h1>
+    ${p.writeup ? '<div class="lead"></div>' : ''}
+    <div class="meta"><span class="when">${p.when}</span>${repoLink(p)}</div>
+    <div class="chips">${p.tags.map(t => `<span>${label[t]}</span>`).join('')}</div>
+    ${p.writeup ? '<p class="status" hidden></p><figure class="quote" hidden></figure>' : ''}
+    ${p.logo ? `<img class="plogo" src="${p.logo}" alt="${p.title} logo" width="590" height="582">`
+      : p.gallery ? carousel(p.gallery.length) : ''}
+    ${p.media ? `<div class="media">${p.media.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>` : ''}
+    ${p.models ? models(p.models) : ''}
+    <h2>Summary</h2>
+    ${groups(p, '')}
+    ${p.writeup ? '<div class="writeup"></div>' : SECTIONS.map(h => `<h2>${h}</h2><p class="blank">Not written yet.</p>`).join('')}
+`;
+  screen.hidden = list.hidden = true; view.hidden = false;
+  if (p.gallery) startCarousel(page.querySelector('.car'), order(p.gallery, lastTag), world);
+  page.querySelector('.showall')?.addEventListener('click', e => {
+    page.querySelectorAll('.model[hidden]').forEach(m => { m.hidden = false; });
+    e.currentTarget.remove();
+  });
+  if (p.writeup) loadWriteup(p.id);
+  lastCard = id; scrollTo(0, 0);
+}
+
+// a writeup lives in writeups/<id>.json (built from writeups/<id>.md by build_writeups.js)
+function loadWriteup(id) {
+  fetch(`writeups/${id}.json`).then(r => r.json()).then(w => {
+    if (lastCard !== id) return;   // the reader already moved on
+    page.querySelector('.lead').innerHTML = w.lead.map(l => `<p>${l}</p>`).join('');
+    const st = page.querySelector('.status');
+    if (w.status) { st.innerHTML = `<b>Status:</b> ${w.status}`; st.hidden = false; }
+    if (w.quote) {
+      const q = page.querySelector('.quote');
+      q.innerHTML = `<blockquote><p>${w.quote}</p></blockquote><figcaption>${w.quoteBy}</figcaption>`
+        + (w.letter ? `<details><summary>Read the full letter</summary><p>${w.letter}</p>`
+          + `<p class="sig">${w.quoteBy.replace(/,\s*/, '<br>')}</p></details>` : '');   // sign-off: name, then title
+      q.hidden = false;
+    }
+    page.querySelector('.writeup').innerHTML = w.body;
+  }).catch(() => {
+    page.querySelector('.writeup').innerHTML = '<p class="blank">The full writeup could not load. Try refreshing the page.</p>';
+  });
+}
+
+// MakerWorld models: the first 9 show, the rest open with a button
+const SHOWN = 9;
+const models = list => `
+    <h2>Models</h2>
+    <div class="models">${list.map(([img, name, what, dl, slug], k) => `
+      <a class="model" href="https://makerworld.com/en/models/${slug}" target="_blank" rel="noopener"${k >= SHOWN ? ' hidden' : ''}>
+        <img src="img/froggo/${img}.jpg" alt="${name}" loading="lazy" width="480" height="360">
+        <b>${name}</b><span>${what}</span><small>${dl.toLocaleString('en-CA')} downloads</small>
+      </a>`).join('')}
+    </div>
+    ${list.length > SHOWN ? `<button class="showall" type="button">Show all ${list.length} models</button>` : ''}`;
+
+// picked field first (README order within each group); a pinned image always leads
+function order(g, tag) {
+  const pin = g.filter(x => x.pin), rest = g.filter(x => !x.pin);
+  return [...pin, ...rest.filter(x => tag && x.f.includes(tag)), ...rest.filter(x => !(tag && x.f.includes(tag)))];
+}
+const carousel = n => `
+  <figure class="car" tabindex="0" aria-roledescription="carousel" aria-label="Photos, ${n} images. Use the arrow keys to move between them.">
+    <div class="car-stage">
+      <a target="_blank" rel="noopener" title="Open full size"><img alt=""></a>
+      ${n > 1 ? '<button class="car-btn prev" type="button" aria-label="Previous image">&lsaquo;</button><button class="car-btn next" type="button" aria-label="Next image">&rsaquo;</button>' : ''}
+    </div>
+    <figcaption><span class="car-cap" aria-live="polite"></span><span class="car-n"></span></figcaption>
+    ${n > 1 ? '<div class="car-strip"></div>' : ''}
+  </figure>`;
+function startCarousel(fig, items, world) {
+  const img = fig.querySelector('.car-stage img'), a = fig.querySelector('.car-stage a');
+  const cap = fig.querySelector('.car-cap'), num = fig.querySelector('.car-n'), strip = fig.querySelector('.car-strip');
+  const n = items.length;
+  let i = 0;
+  if (strip) strip.innerHTML = items.map((x, k) => `<button type="button" aria-label="Image ${k + 1}: ${x.cap}"><img src="${x.s}" alt="" loading="lazy"></button>`).join('');
+  const thumbs = strip ? [...strip.children] : [];
+  function show(k) {
+    i = (k + n) % n;
+    const x = items[i];
+    img.src = x.src; img.alt = x.cap; a.href = x.src;
+    cap.textContent = x.cap;
+    num.textContent = world === 'drawing' ? `Sheet ${i + 1} of ${n}` : `${i + 1} / ${n}`;
+    thumbs.forEach((t, j) => t.setAttribute('aria-current', String(j === i)));
+    if (strip) {   // keep the current thumbnail in view without moving the page
+      const t = thumbs[i], left = t.offsetLeft - strip.offsetLeft, right = left + t.offsetWidth;
+      if (left < strip.scrollLeft) strip.scrollLeft = left - 8;
+      else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth + 8;
+    }
+    [i + 1, i - 1].forEach(j => { if (n > 1) new Image().src = items[(j + n) % n].src; });   // the neighbours load ahead
+  }
+  fig.querySelector('.prev')?.addEventListener('click', () => show(i - 1));
+  fig.querySelector('.next')?.addEventListener('click', () => show(i + 1));
+  thumbs.forEach((t, j) => t.addEventListener('click', () => show(j)));
+  fig.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+  });
+  // swipe on touch screens; a swipe does not also open the full-size image
+  let x0 = null, swiped = false;
+  const stage = fig.querySelector('.car-stage');
+  stage.addEventListener('pointerdown', e => { x0 = e.clientX; swiped = false; });
+  stage.addEventListener('pointerup', e => {
+    if (x0 == null || n < 2) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { swiped = true; show(dx < 0 ? i + 1 : i - 1); }
+  });
+  a.addEventListener('click', e => { if (swiped) { e.preventDefault(); swiped = false; } });
+  show(0);
+}
+
+function showList() {
+  if (!view.hidden) {
+    view.hidden = true; screen.hidden = list.hidden = false;
+    const c = lastCard && document.getElementById(lastCard);
+    if (c) c.scrollIntoView({ block: 'center' });   // back to the card you opened
+  }
+}
+
+// a link like franklinwarren.ca/#electrical opens already sorted, in that world; #hexapod opens that project
+const fromHash = () => (worldOf[location.hash.slice(1)] ? location.hash.slice(1) : '');
+const projectFromHash = () => (projects.some(p => p.id === location.hash.slice(1)) ? location.hash.slice(1) : '');
+function route() {
+  const id = projectFromHash();
+  if (id) return openPage(id);
+  if (fromHash() || !location.hash) { showList(); if (fromHash() !== lastTag || !grid.children.length) pick(fromHash(), false); lastTag = fromHash(); }
+}
+addEventListener('hashchange', route);
+
+grid.addEventListener('click', e => {
+  const c = e.target.closest('.card');
+  if (c && !e.target.closest('a')) location.hash = c.id;
+});
+grid.addEventListener('keydown', e => {
+  const c = e.target.closest('.card');
+  if (c && (e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); location.hash = c.id; }
+});
+document.getElementById('back').addEventListener('click', e => {
+  e.preventDefault();
+  location.hash = lastTag ? lastTag : '';
+  if (!lastTag) route();   // an empty hash may not fire hashchange everywhere
+});
+
+const icon = document.getElementById('favicon');
+const setIcon = () => { icon.href = `favicon-${document.documentElement.dataset.world}.svg`; };
+document.addEventListener('worldchange', setIcon);
+relabel(document.documentElement.dataset.world);   // the page opens on the board look, sorted All
+pick(fromHash(), false); lastTag = fromHash();
+if (projectFromHash()) openPage(projectFromHash());
+}
+</script>
+</body>
+</html>
