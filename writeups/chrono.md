@@ -43,7 +43,7 @@ Each unit cost \$21 in parts. Commercial equivalents cost between \$30 and \$80.
 
 ## Results
 
-Assembly was not fun, mostly because I did not really know how to solder at the time. The teachers loved them, and the project helped me earn the Osler Shield, my school's most prestigious award.
+The teachers loved them, and the project helped me earn the Osler Shield, my school's most prestigious award. They have held up and are still used in classes now. My teacher has designed a lab around them for Physics 11, as well.
 
 ## What I would change
 
