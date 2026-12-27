@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="640" viewBox="0 0 560 640">
+<!-- Faint hex dump background tile for the Software look -->
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#79f29a" fill-opacity=".045" xml:space="preserve">
+<text x="12" y="16">00000000  dc 22 97 d1 c5 95 f5 cf  fc 24 0d b9 a7 d0 ce 84</text>
+<text x="12" y="36">00000010  79 03 6c 78 68 a6 d1 23  ab b0 68 5d 0c 34 e8 07</text>
+<text x="12" y="56">00000020  64 df 46 95 0b bb 45 73  99 48 5b ba 95 0d 89 ca</text>
+<text x="12" y="76">00000030  09 15 b1 60 70 71 f1 d3  1c bb 5f 64 97 16 f2 b2</text>
+<text x="12" y="96">00000040  0a 7f b3 98 58 c0 81 76  30 0d 00 99 15 fc ea 6b</text>
+<text x="12" y="116">00000050  dc 2e 31 82 c2 02 5d 12  3b a0 b8 53 3f 8f ef 05</text>
+<text x="12" y="136">00000060  4b 00 90 ff 25 d0 2e 45  b1 6b 72 ae 10 17 80 b9</text>
+<text x="12" y="156">00000070  52 d6 1b ce 7a 7d 31 7b  b3 9b 53 dd 81 72 24 a7</text>
+<text x="12" y="176">00000080  d3 88 ff d0 8c 81 ce 79  89 d3 ca 9e c8 fd f4 42</text>
+<text x="12" y="196">00000090  b1 51 58 39 10 0f 34 95  d9 47 17 d3 d3 8a 9a dc</text>
+<text x="12" y="216">000000a0  82 32 28 79 03 d2 d0 2f  19 84 ec 11 4c c0 17 f4</text>
+<text x="12" y="236">000000b0  93 4c 91 0c 1e 2c ee 9f  17 9f 68 a4 d2 9b 8e 6a</text>
+<text x="12" y="256">000000c0  3b 3b ed 82 de 22 5a 24  8c 05 c0 3f 86 59 57 03</text>
+<text x="12" y="276">000000d0  d5 75 1b ad 01 4d af 65  56 33 13 91 9e 70 7b 9b</text>
+<text x="12" y="296">000000e0  50 84 b4 ae f1 a7 1b 17  b5 f3 fc dd cf ff f4 95</text>
+<text x="12" y="316">000000f0  de 15 b9 4e e8 05 5b ae  f3 0d 70 1f 32 5f ce 83</text>
+<text x="12" y="336">00000100  9d 69 a9 58 f3 e5 db f5  05 f8 bb 3c 63 fb ea 88</text>
+<text x="12" y="356">00000110  22 52 46 34 43 0d a7 ff  d2 63 16 06 ea a1 c5 58</text>
+<text x="12" y="376">00000120  1f 96 8b eb b9 df 2f 30  9a 9a 91 70 ad 4e 08 7a</text>
+<text x="12" y="396">00000130  0a 25 4f 8b 7d d2 6f 0a  bb 4b 99 c2 8b 35 94 ea</text>
+<text x="12" y="416">00000140  db f1 a6 41 d6 9d 58 45  6e 10 86 10 7f 2f bf 30</text>
+<text x="12" y="436">00000150  45 35 6f 97 9e af 93 e8  d4 2e 53 3e 87 ed 82 27</text>
+<text x="12" y="456">00000160  ac 78 bf b3 c0 bc 0d 3e  ab 79 77 77 12 dc 2e 53</text>
+<text x="12" y="476">00000170  50 6d 66 99 0e 6b 7f 66  6f f5 9b 16 1d cb ef 06</text>
+<text x="12" y="496">00000180  54 73 4f 86 1e 49 b6 af  61 43 03 48 bf 98 ed 7e</text>
+<text x="12" y="516">00000190  70 1f 9e 73 26 11 9a 03  c4 c0 ce 42 ea 5b 3c ee</text>
+<text x="12" y="536">000001a0  4e c3 18 ed fa d4 c0 65  c6 83 89 48 92 3a 66 8c</text>
+<text x="12" y="556">000001b0  22 a3 c5 62 46 af 2a 71  d1 64 2d 18 57 db eb 30</text>
+<text x="12" y="576">000001c0  4e d3 a2 92 9d 42 7e eb  fe 6c 32 86 57 b1 4f d6</text>
+<text x="12" y="596">000001d0  08 b4 a7 b7 ad 60 5c 8d  39 2f 88 d8 22 8c c4 70</text>
+<text x="12" y="616">000001e0  8e 41 1a 2f ae a3 f1 1c  de 22 df 7e 4e 30 da 11</text>
+<text x="12" y="636">000001f0  90 82 30 8a 7b d6 6b 5b  57 fb 47 3a 30 d6 f1 8c</text>
+</g>
+</svg>
