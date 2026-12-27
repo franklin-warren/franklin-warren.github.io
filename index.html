@@ -35,6 +35,9 @@
 body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;
   background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:50px 50px,50px 50px,10px 10px,10px 10px;transition:background-color .35s,color .35s}
+/* faint backdrops, kept low so the projects stay the focus: grid paper for Mechanical, board traces for Electrical, a hex dump under scan lines for Software */
+[data-world=pcb] body{background-image:url(img/bg-pcb.svg);background-size:480px 480px}
+[data-world=terminal] body{background-image:repeating-linear-gradient(rgba(121,242,154,.028) 0 1px,transparent 1px 3px),url(img/bg-hex.svg);background-size:auto,560px 640px}
 h1,h2,h3{font-weight:700;line-height:1.05;margin:0}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}

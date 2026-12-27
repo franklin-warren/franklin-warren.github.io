@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+<!-- Faint PCB background tile for the Electrical look. Every trace that leaves one edge comes back in at the same spot on the opposite edge, so the tile repeats without seams. -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- bottom layer: fainter, runs mostly up and down -->
+  <g stroke="#9fe0b4" stroke-opacity=".025" stroke-width="3">
+    <path d="M396 0V150L366 180V300L396 330V480"/>
+    <path d="M408 0V146L378 176V304L408 334V480"/>
+    <path d="M420 0V142L390 172V308L420 338V480"/>
+    <path d="M60 0V40L90 70V155"/>
+    <path d="M60 480V420L40 400V335"/>
+    <path d="M250 300V340L290 380V440"/>
+  </g>
+  <!-- top layer: a three-trace bus across the tile, plus short runs to vias and pads -->
+  <g stroke="#9fe0b4" stroke-opacity=".042" stroke-width="3">
+    <path d="M0 96H150L180 126H290L320 96H480"/>
+    <path d="M0 108H145L175 138H295L325 108H480"/>
+    <path d="M0 120H140L170 150H300L330 120H480"/>
+    <path d="M0 400H90L120 370H200"/>
+    <path d="M480 400H440L420 420V460"/>
+    <path d="M150 232V200L130 180H90V160"/>
+    <path d="M168 232V196L186 178H240"/>
+    <path d="M186 232V214"/>
+    <path d="M186 298V312"/>
+    <path d="M150 298V330L120 360H40V330"/>
+    <path d="M168 298V312"/>
+    <path d="M204 298V326L224 346H346L362 330"/>
+    <path d="M270 370H310"/>
+    <path d="M200 370H246"/>
+  </g>
+  <!-- vias -->
+  <g stroke="#9fe0b4" stroke-opacity=".055" stroke-width="2.5">
+    <circle cx="90" cy="160" r="5"/><circle cx="240" cy="178" r="5"/><circle cx="40" cy="330" r="5"/><circle cx="250" cy="300" r="5"/><circle cx="200" cy="370" r="5"/>
+    <circle cx="420" cy="460" r="5"/><circle cx="290" cy="440" r="5"/><circle cx="366" cy="330" r="5"/>
+    <circle cx="310" cy="370" r="5"/><circle cx="186" cy="210" r="4"/><circle cx="186" cy="316" r="4"/><circle cx="168" cy="316" r="4"/>
+  </g>
+</g>
+<!-- an IC footprint and two small resistor footprints -->
+<g fill="#e0b955" fill-opacity=".035">
+  <rect x="145" y="232" width="10" height="16" rx="1.5"/><rect x="163" y="232" width="10" height="16" rx="1.5"/>
+  <rect x="181" y="232" width="10" height="16" rx="1.5"/><rect x="199" y="232" width="10" height="16" rx="1.5"/>
+  <rect x="145" y="282" width="10" height="16" rx="1.5"/><rect x="163" y="282" width="10" height="16" rx="1.5"/>
+  <rect x="181" y="282" width="10" height="16" rx="1.5"/><rect x="199" y="282" width="10" height="16" rx="1.5"/>
+  <rect x="246" y="362" width="9" height="16" rx="1.5"/><rect x="261" y="362" width="9" height="16" rx="1.5"/>
+  <rect x="430" y="392" width="10" height="16" rx="1.5"/><rect x="446" y="392" width="10" height="16" rx="1.5"/>
+</g>
+<!-- silkscreen outline of the IC -->
+<rect x="140" y="252" width="74" height="26" rx="2" fill="none" stroke="#f2f5ef" stroke-opacity=".025" stroke-width="1.5"/>
+</svg>
