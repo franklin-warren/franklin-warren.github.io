@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Franklin Warren</title>
 <meta name="description" content="Projects by Franklin Warren, a first-year Mechatronics Engineering student at the University of Waterloo. Robots, PCBs, CAD and code.">
-<!-- link previews (LinkedIn, email, messages). Once the site is hosted, change og:image to the full address, e.g. https://franklin-warren.github.io/img/og.jpg, and add og:url -->
+<!-- link previews (LinkedIn, email, messages). If the site moves to a custom domain, change both addresses below -->
+<meta property="og:url" content="https://franklin-warren.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Franklin Warren | Mechatronics Engineering">
 <meta property="og:description" content="Projects by Franklin Warren, a first-year Mechatronics Engineering student at the University of Waterloo. Robots, PCBs, CAD and code.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://franklin-warren.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Franklin's 18-servo hexapod robot">
@@ -237,11 +238,11 @@ a{color:inherit}
 
 <style>
 /* a project's own page: it reuses the card look of the current theme, without the hover */
-.pageview{max-width:900px;margin:0 auto;padding:48px 28px 96px}
+.pageview{max-width:780px;margin:0 auto;padding:48px 28px 96px}   /* narrow enough that text fills the card: one even right edge */
 .back{display:inline-flex;align-items:center;min-height:44px;font:500 15px var(--mono);color:var(--accent);text-decoration:none}
 .back:hover{text-decoration:underline}
 [data-world=terminal] .back::before{content:"//\00a0"}
-.card.page{cursor:auto;margin-top:12px;padding:28px}
+.card.page{cursor:auto;margin-top:12px;padding:clamp(20px,4vw,36px)}
 .card.page:hover,.card.page:focus-visible{box-shadow:none}
 .card.page h1{font-size:clamp(30px,4vw,42px);margin:6px 0 6px}
 .card.page h2{font-size:22px;margin:30px 0 8px}
@@ -251,13 +252,13 @@ a{color:inherit}
 .photo{margin:20px 0 4px;aspect-ratio:16/9;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--mute);font:14px var(--mono)}
 .blank{color:var(--mute);font-style:italic}
 /* writeup on a project page */
-.lead p{margin:2px 0;font-size:clamp(17px,2vw,19px);line-height:1.45;max-width:62ch}
+.lead p{margin:2px 0;font-size:clamp(17px,2vw,19px);line-height:1.45}
 .lead p:first-child{color:var(--ink)}
 .lead p+p{color:var(--mute)}
 .status{display:inline-block;margin:12px 0 0;padding:4px 10px;border:1.5px solid var(--accent);font:13px var(--mono);color:var(--ink)}
 .status b{color:var(--accent);font-weight:500}
 .status[hidden]{display:none}
-.quote{margin:18px 0 0;max-width:70ch;padding:4px 0 4px 18px;border-left:3px solid var(--accent)}
+.quote{margin:18px 0 0;padding:4px 0 4px 18px;border-left:3px solid var(--accent)}
 .quote[hidden]{display:none}
 .quote blockquote{margin:0}
 .quote blockquote p{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}
@@ -270,10 +271,10 @@ a{color:inherit}
 .quote details p{margin:6px 0 0;line-height:1.6;color:var(--mute);font-size:15px}
 .quote details p.sig{margin-top:12px;color:var(--ink);font-size:14px;line-height:1.45}
 [data-world=pcb] .status{border-radius:3px}
-.writeup p,.writeup li{max-width:70ch;line-height:1.65}
+.writeup p,.writeup li{line-height:1.65}
 .writeup ul{padding-left:20px}
 .writeup li{margin:6px 0}
-.writeup .eq{max-width:70ch;overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:6px 0}
+.writeup .eq{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:6px 0}
 .writeup .katex{color:var(--ink)}
 .todo{color:var(--mute);font-style:italic}
 /* photo carousel on a project page */
