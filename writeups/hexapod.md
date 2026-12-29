@@ -42,6 +42,16 @@ To compare the two paths, I ran both on a 3-leg test bench and read current from
 
 I wrote the IK in two reference frames. The leg-centric version came first: the law of cosines and a few triangles, with each leg treated as a separate object, which made it easy to test one leg at a time. Walking needs a body-centric frame, though. To walk in a straight line, every foot has to move the same way relative to the body, and each leg is mounted at a different angle.
 
+![My notebook derivation of the leg IK](img/hexapod/ik-derivation.jpg)
+
+I derived the IK of each leg by myself. While solvers exist, the problem looked fun and I think it was an important learning experience.
+
+This will take a target (x,y,z) and return joint angles of the Coxa (C), Femur (F), and Tibia (T) ($\theta_C$, $\theta_F$, and $\theta_T$). It does this by subdividing into the TOP face and the FRONT face. $\theta_C$ controls the heading (yaw) of the leg. It rotates an imaginary, infinitely long straight leg until it intersects the target (P, T in rough sketch). This angle becomes $\theta_C$.
+
+Next, $\theta_T$ is calculated. These calculations are done on the FRONT face. F and T become a triangle with the straight line distance, d. Using the law of cosines, an intermediary angle, B, can be derived. Next, it is important to note that at $\theta_T=0$, it makes a straight ($\pi$ rad) line. As such, $\theta_T$ can easily be derived as equaling $\pi-B$.
+
+Then, $\theta_F$ is calculated. Using the triangle from before, intermediary angle A can be calculated using the law of cosines. Next, it is important to note that C has a length. This will always protrude straight out of the leg mounting point (L). This means that the effective x value is truly $R-C$. From this, one more triangle can be used. This triangle is made of sides $R-C$, Z (the two of which are perpendicular), and d. Intermediary angle $\alpha$ can then be calculated using the inverse tangent. Finally, one can note that angle A consists of both $\alpha$ and $\theta_F$. This means that $\theta_F$ can be derived as $A-\alpha$, and, for any P(x,y,z), joint angles can be found.
+
 The body-centric version had a rotation bug. Each leg's rotation offset should have cancelled its mount angle, but straight-line commands came out at seemingly random angles. To see what was going on, I drilled a hole in a foot, put a whiteboard marker in it and let the leg draw its path at constant height. I have not tested a fix yet, so finding the root cause is next.
 
 ## Mechanical
