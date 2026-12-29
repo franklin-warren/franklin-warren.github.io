@@ -21,6 +21,9 @@ A typical job was a snapped dresser bracket. I measured the original with calipe
 
 My resin fractal failed more than 8 times. Prints fell over, split, warped or failed from suction against the vat. I made the bottom flat, kept the resin warm (the printer is in an unheated garage) and sanded the build plate. The biggest fix was cutting the tip off each small pyramid. Rather than balancing on a point, each one now sits on a square about 0.5 mm wide, which gives a clean connection.
 
+![Two resin fractals on the build plate, before washing](img/froggo/resin-fractal-plate.jpg)
+![Printed at an angle, with supports under one face](img/froggo/resin-fractal-supports.jpg)
+
 ## Materials and post-processing
 
 I choose the material by what the part needs:
