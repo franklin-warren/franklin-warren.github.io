@@ -26,7 +26,13 @@ I started with only an ESP32-S3. It ran, but only with the foot paths precompute
 
 On the first version, the ESP32 reset every time the legs started moving. The servos pulled the supply voltage below what the ESP32 needed. The chassis also had very little room for electronics, so I moved to a 2-board stack. The top board carries all the logic and the bottom board carries all the power. Keeping power on its own board left room for wide traces and more power inputs, and I upgraded the buck converter at the same time. There have been no resets since. To be fair, the original build also used thin perfboard connections and jumper wires, so part of the fix was likely just better connections.
 
-Next, I am removing the buck converter entirely. It ran hot enough to soften the PETG around it. Instead, I am switching to a LiFePO4 battery. Its voltage sits within the servos' rated range, so they can run straight off the battery with no converter in between. LiFePO4 also has a very flat discharge curve, so the servos see a steady voltage for most of the charge. Additionally, it is a much safer chemistry than LiPo.
+After that, I removed the buck converter entirely, as it ran hot enough to soften the PETG around it. The robot now uses a LiFePO4 battery instead. Its voltage sits within the servos' rated range, so they run straight off the battery with no converter in between. LiFePO4 also has a very flat discharge curve, so the servos see a steady voltage for most of the charge. Additionally, it is a much safer chemistry than LiPo.
+
+## A noisy I2C bus
+
+The I2C bus was picking up noise. I only had one ground wire to pair with, so I twisted it with SDA (the data line). Additionally, I strung on a ferrite that I took off an old monitor cable. Together, they reduced the noise.
+
+With only one ground to spare, SCL (the clock line) would have been the better pick. A glitch on SDA usually only matters while the clock is high, but a glitch on SCL can be read as an extra clock pulse, which shifts every bit after it. Next time, both lines get their own ground.
 
 ## Gait: a cycloidal step
 
